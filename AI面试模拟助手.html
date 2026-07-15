@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI面试模拟助手 - 模拟面试练习</title>
+<style>
+:root { --primary: #8B5CF6; --primary-dark: #7C3AED; --bg: #f5f5f5; --card: #fff; --text: #333; --text2: #666; --border: #eee; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+.header { background:linear-gradient(135deg,#8B5CF6,#7C3AED); color:#fff; padding:32px 20px 24px; text-align:center; }
+.header h1 { font-size:24px; font-weight:700; margin-bottom:6px; }
+.header h1 span { font-size:28px; }
+.header p { font-size:14px; opacity:.85; }
+.container { max-width:720px; margin:0 auto; padding:16px; }
+.section { background:var(--card); border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.section-title { font-size:16px; font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.tag-group { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { padding:8px 16px; border-radius:20px; border:1.5px solid var(--border); cursor:pointer; font-size:14px; transition:all .2s; }
+.tag:hover { border-color:var(--primary); color:var(--primary); }
+.tag.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 28px; border-radius:24px; font-size:15px; font-weight:600; cursor:pointer; transition:all .2s; border:none; }
+.btn-primary { background:var(--primary); color:#fff; width:100%; }
+.btn-primary:hover { background:var(--primary-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(139,92,246,.3); }
+.btn-sm { padding:6px 16px; font-size:13px; }
+.btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--text2); }
+.btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+.btn-group { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.chat-box { background:#fafafa; border-radius:12px; padding:16px; min-height:200px; max-height:400px; overflow-y:auto; margin-bottom:12px; display:none; }
+.chat-box.show { display:block; }
+.msg { margin-bottom:12px; }
+.msg-interviewer { text-align:left; }
+.msg-user { text-align:right; }
+.msg-bubble { display:inline-block; max-width:85%; padding:10px 14px; border-radius:12px; font-size:14px; line-height:1.6; text-align:left; white-space:pre-wrap; }
+.msg-interviewer .msg-bubble { background:#e8e0ff; color:var(--text); border-bottom-left-radius:4px; }
+.msg-user .msg-bubble { background:var(--primary); color:#fff; border-bottom-right-radius:4px; }
+.msg-label { font-size:11px; color:var(--text2); margin-bottom:2px; }
+.chat-input { display:flex; gap:8px; }
+.chat-input textarea { flex:1; min-height:50px; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; line-height:1.4; resize:none; font-family:inherit; }
+.chat-input textarea:focus { outline:none; border-color:var(--primary); }
+.chat-input .btn { padding:10px 20px; flex-shrink:0; }
+select { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; background:#fff; margin-bottom:12px; }
+select:focus { outline:none; border-color:var(--primary); }
+.toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.8); color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:99; }
+.toast.show { opacity:1; }
+.tips-list { font-size:14px; line-height:2; color:var(--text2); }
+.tips-list li { list-style:none; padding:4px 0; }
+@media (max-width:480px) { .header { padding:24px 16px 20px; } .header h1 { font-size:20px; } .container { padding:12px; } .section { padding:16px; } }
+</style>
+</head>
+<body>
+<div class="header">
+<h1><span>🎤</span> AI面试模拟助手</h1>
+<p>选岗位 → 开始模拟 → 练习回答 → 提升面试力</p>
+</div>
+<div class="container">
+<div class="section">
+<div class="section-title"><span class="icon">💼</span> 选择岗位方向</div>
+<select id="position">
+<option value="frontend">前端开发工程师</option>
+<option value="backend">后端开发工程师</option>
+<option value="fullstack">全栈开发工程师</option>
+<option value="product">产品经理</option>
+<option value="design">UI/UX设计师</option>
+<option value="data">数据分析师</option>
+<option value="ops">运营</option>
+<option value="sales">销售/市场</option>
+</select>
+<button class="btn btn-primary" id="startBtn">🎯 开始模拟面试</button>
+</div>
+
+<div class="section chat-box" id="chatBox">
+<div class="msg msg-interviewer" id="firstMsg">
+<div class="msg-label">👨‍💼 面试官</div>
+<div class="msg-bubble">你好，请先做个自我介绍吧。</div>
+</div>
+</div>
+
+<div class="section" style="display:none" id="inputSection">
+<div class="chat-input">
+<textarea id="userInput" rows="2" placeholder="输入你的回答..." maxlength="500"></textarea>
+<button class="btn btn-primary" id="sendBtn" style="width:auto;padding:10px 20px;background:var(--primary);font-size:13px;">发送</button>
+</div>
+<div class="btn-group" style="margin-top:8px">
+<button class="btn btn-sm btn-outline" id="nextBtn" style="font-size:12px">⏩ 下一个问题</button>
+<button class="btn btn-sm btn-outline" id="endBtn" style="font-size:12px;color:#e53e3e">⏹ 结束面试</button>
+</div>
+</div>
+
+<div class="section" style="display:none" id="feedbackSection">
+<div class="section-title"><span class="icon">📊</span> 面试反馈</div>
+<div id="feedbackContent" class="tips-list"></div>
+</div>
+
+<div class="section">
+<div class="section-title"><span class="icon">💡</span> 面试小贴士</div>
+<ul class="tips-list">
+<li>📌 回答用 STAR 法则：情境→任务→行动→结果</li>
+<li>📌 技术面准备好"为什么"和"怎么做"</li>
+<li>📌 行为面展示思考过程，不只讲结果</li>
+<li>📌 不确定时可以说"让我想想"——比瞎说强</li>
+<li>📌 结束时准备2-3个反问面试官的问题</li>
+</ul>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS = {
+frontend: {
+basic: [
+'请做个自我介绍，重点介绍你的前端开发经验。',
+'React和Vue的主要区别是什么？你更喜欢哪个？为什么？',
+'什么是闭包？举个实际开发中的例子。',
+'谈谈你对前端性能优化的理解，你会从哪些方面入手？',
+'CSS的BEM命名规范是什么？有什么好处？',
+'什么是Virtual DOM？它的工作原理是怎样的？',
+'谈谈你对组件化的理解，如何设计可复用的组件？',
+'前端工程化你都做了哪些实践？',
+'什么是跨域？有哪些解决方案？',
+'说说你对TypeScript的理解，为什么前端要用TS？'
+],
+medium: [
+'请描述一个你做过的最复杂的前端项目，你在其中扮演什么角色？',
+'如果让你设计一个前端监控系统，你会怎么设计？',
+'你们团队的前端项目是如何进行代码管理和Code Review的？',
+'说说你对微前端的理解，它解决了什么问题？',
+'前端安全方面，XSS和CSRF是什么？如何防范？',
+'你如何做前端项目的技术选型？考虑哪些因素？'
+]
+},
+backend: {
+basic: [
+'请做个自我介绍，重点介绍后端开发经验。',
+'谈谈你对RESTful API设计的理解。',
+'数据库索引的原理是什么？什么情况下索引会失效？',
+'什么是事务？ACID特性是什么？',
+'HTTP和HTTPS的区别是什么？',
+'谈谈你对微服务架构的理解。',
+'什么是缓存穿透、缓存击穿、缓存雪崩？如何解决？',
+'说说你常用的设计模式，举个实际例子。',
+'如何进行接口的幂等性设计？',
+'什么是CAP理论？在分布式系统中如何权衡？'
+],
+medium: [
+'请描述一个你做过的高并发项目，你是如何做性能优化的？',
+'你们团队的数据库是怎么做分库分表的？依据什么策略？',
+'说说你对DDD（领域驱动设计）的理解和实践。',
+'如何保证消息队列的可靠性？消息丢失怎么办？',
+'你如何进行系统架构设计？从哪些维度考虑？',
+'谈谈你对DevOps和CI/CD的理解和实践。'
+]
+},
+fullstack: {
+basic: [
+'请做个自我介绍，重点介绍你的全栈经验。',
+'前端和后端你更擅长哪个？为什么选择全栈路线？',
+'谈谈你对前后端分离架构的理解。',
+'什么是JWT？它的优缺点是什么？',
+'谈谈你对ORM的理解，常用的ORM有哪些？',
+'前端和后端如何进行联调？你一般用什么方式？',
+'什么是WebSocket？什么场景下会用？',
+'说说你常用的全栈技术栈组合。',
+'你如何做全栈项目的架构设计？',
+'什么是Serverless？你怎么看这个趋势？'
+],
+medium: [
+'请描述一个你独立完成的全栈项目，从设计到上线的过程。',
+'你如何平衡前后端的开发效率和质量？',
+'说说你对SSR和CSR的理解，什么场景选哪个？',
+'如何进行全栈项目的性能调优？从前端到后端。'
+]
+},
+product: {
+basic: [
+'请做个自我介绍，重点介绍你的产品经验。',
+'你怎么理解产品经理这个角色？',
+'如何判断一个需求是真需求还是伪需求？',
+'谈谈你常用的产品分析工具和方法。',
+'如何进行竞品分析？你会分析哪些维度？',
+'什么是MVP？如何定义MVP的范围？',
+'你怎么理解用户体验？',
+'产品上线后，你怎么判断功能是否成功？',
+'如何和技术团队高效协作？',
+'说说你做过的印象深刻的一个产品决策。'
+],
+medium: [
+'请描述一个你主导的产品，从0到1的过程。',
+'如果数据告诉你该做A，但用户反馈说B，你怎么办？',
+'如何进行用户分层和精细化运营？',
+'你如何做产品的Roadmap规划？'],
+ops: {
+basic: [
+'请自我介绍，重点介绍你的运营经验。',
+'你怎么理解用户运营？',
+'如何提升用户留存率？',
+'什么是AARRR模型？你在工作中怎么用？',
+'谈谈你做过的一次成功的活动运营。',
+'什么是私域流量？你怎么看？',
+'如何做内容运营？',
+'你怎么衡量运营活动的效果？',
+'什么是社群运营？怎么做冷启动？',
+'数据分析在运营中有什么作用？'
+],
+medium: [
+'请描述一个你从0到1搭建运营体系的经历。',
+'如果用户增长停滞了，你会怎么办？',
+'如何做用户生命周期管理？']
+},
+data: {
+basic: [
+'请自我介绍，重点介绍数据分析经验。',
+'数据分析的基本流程是什么？',
+'什么是AB测试？如何确保结果可靠？',
+'你常用的数据分析工具有哪些？',
+'什么是漏斗分析？举个实际例子。',
+'什么是RFM模型？用在什么场景？',
+'如何识别数据中的异常值？',
+'什么是归因分析？',
+'数据可视化的原则有哪些？',
+'谈谈你对数据驱动决策的理解。'
+],
+medium: [
+'请描述一个你通过数据分析发现业务机会的例子。',
+'如果两个指标看起来矛盾，你怎么分析？',
+'如何搭建数据指标体系？']
+}
+};
+
+// Default for positions not covered
+Object.keys(QUESTIONS).forEach(k => {
+if (!QUESTIONS[k].medium) QUESTIONS[k].medium = QUESTIONS[k].basic.slice(0,3);
+});
+
+// Fill missing positions
+['design','sales'].forEach(p => {
+if (!QUESTIONS[p]) {
+QUESTIONS[p] = {
+basic: [`请自我介绍，重点介绍你的${p==='design'?'设计':'销售'}经验。`,`你为什么选择${p==='design'?'设计':'销售'}这个方向？`,'聊聊你印象最深的一个项目/案例。'],
+medium: ['面对困难/挑战你是怎么解决的？','你如何看待团队协作？','对未来3年的职业规划是什么？']
+};
+}
+});
+
+const FEEDBACK_TEMPLATES = [
+'✅ 回答内容充实，结构清晰',
+'✅ 你用了STAR法则，很好',
+'💡 可以再强化数据支撑',
+'💡 回答可以更聚焦在个人贡献上',
+'💡 结尾可以加上自己的思考',
+'👍 表达流畅，自信',
+'🎯 建议提前准备2-3个反问问题'
+];
+
+let currentQuestions = [];
+let qIndex = 0;
+let isActive = false;
+let conversationLog = [];
+
+function showToast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg; t.classList.add('show');
+setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function addMessage(type, text) {
+const chat = document.getElementById('chatBox');
+const div = document.createElement('div');
+div.className = `msg msg-${type}`;
+const label = type === 'interviewer' ? '👨‍💼 面试官' : '🙋 你';
+div.innerHTML = `<div class="msg-label">${label}</div><div class="msg-bubble">${text}</div>`;
+chat.appendChild(div);
+chat.scrollTop = chat.scrollHeight;
+conversationLog.push({ type, text });
+}
+
+function getRandomQuestionsAll() {
+const pos = document.getElementById('position').value;
+const qset = QUESTIONS[pos] || QUESTIONS.frontend;
+const all = [...(qset.basic||[]), ...(qset.medium||[])];
+// shuffle
+for (let i = all.length-1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i+1));
+[all[i], all[j]] = [all[j], all[i]];
+}
+return all.slice(0, 8);
+}
+
+function nextQuestion() {
+if (qIndex >= currentQuestions.length) {
+addMessage('interviewer', '今天的面试就到这里，你有什么想问我的吗？');
+document.getElementById('sendBtn').disabled = true;
+document.getElementById('nextBtn').textContent = '📝 查看反馈';
+document.getElementById('nextBtn').onclick = showFeedback;
+return;
+}
+const q = currentQuestions[qIndex];
+addMessage('interviewer', q);
+qIndex++;
+}
+
+function showFeedback() {
+const fb = document.getElementById('feedbackContent');
+const positives = ['回答结构清晰','有具体案例支撑','表达流畅自然','逻辑清晰','展示了思考过程'];
+const improvements = ['可以加入更多数据量化','结尾可以更强调成果','可以提及团队协作','建议准备反问问题','可以展示更多主动性'];
+const pos = positives.sort(()=>Math.random()-.5).slice(0,3);
+const impr = improvements.sort(()=>Math.random()-.5).slice(0,2);
+fb.innerHTML = `
+<h4 style="margin-bottom:8px">✅ 表现不错</h4>
+<ul>${pos.map(p=>`<li style="color:#2e7d32">✔ ${p}</li>`).join('')}</ul>
+<h4 style="margin-top:12px;margin-bottom:8px">🔧 可以改进</h4>
+<ul>${impr.map(p=>`<li style="color:#f57f17">○ ${p}</li>`).join('')}</ul>
+<h4 style="margin-top:12px;margin-bottom:8px">📝 回答了 ${conversationLog.filter(m=>m.type==='user').length}/${currentQuestions.length} 个问题</h4>
+`;
+document.getElementById('feedbackSection').style.display = 'block';
+document.getElementById('inputSection').style.display = 'none';
+document.getElementById('feedbackSection').scrollIntoView({behavior:'smooth'});
+}
+
+document.getElementById('startBtn').addEventListener('click', () => {
+const chat = document.getElementById('chatBox');
+chat.innerHTML = '';
+const firstMsg = document.getElementById('firstMsg').cloneNode(true);
+chat.appendChild(firstMsg);
+qIndex = 0;
+currentQuestions = getRandomQuestionsAll();
+isActive = true;
+conversationLog = [{type:'interviewer', text:'你好，请先做个自我介绍吧。'}];
+document.getElementById('chatBox').classList.add('show');
+document.getElementById('inputSection').style.display = 'block';
+document.getElementById('feedbackSection').style.display = 'none';
+document.getElementById('sendBtn').disabled = false;
+document.getElementById('nextBtn').textContent = '⏩ 下一个问题';
+document.getElementById('nextBtn').onclick = nextQuestion;
+document.getElementById('userInput').value = '';
+chat.scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('sendBtn').addEventListener('click', () => {
+const input = document.getElementById('userInput');
+const text = input.value.trim();
+if (!text) { showToast('请输入你的回答'); return; }
+addMessage('user', text);
+input.value = '';
+});
+
+document.getElementById('endBtn').addEventListener('click', () => {
+showFeedback();
+});
+
+document.getElementById('userInput').addEventListener('keydown', e => {
+if (e.key === 'Enter' && !e.shiftKey) {
+e.preventDefault();
+document.getElementById('sendBtn').click();
+}
+});
+ </script>
+ 
+ <!-- 赞赏码 -->
+ <div style="display:flex;justify-content:center;padding:0 16px 24px;margin-top:-8px">
+   <div style="background:#fff;border-radius:12px;padding:20px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);max-width:400px;width:100%">
+     <p style="font-size:13px;color:#999;margin-bottom:10px">☕ 如果对你有帮助，欢迎赞赏支持</p>
+     <img src="alipay_qr.jpg" style="width:130px;height:130px;border-radius:8px;cursor:pointer" alt="支付宝赞赏码" onclick="alert('长按或截图保存二维码，打开支付宝扫一扫即可赞赏')">
+     <p style="font-size:11px;color:#bbb;margin-top:6px">打开支付宝扫一扫 ↑</p>
+   </div>
+ </div>
+ 
+ </body>
+ </html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI朋友圈文案生成器 - 一键生成走心文案</title>
+<style>
+  :root { --primary: #07C160; --primary-dark: #06AD56; --bg: #f5f5f5; --card: #fff; --text: #333; --text2: #666; --border: #eee; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .header { background: linear-gradient(135deg, #07C160, #06AD56); color: #fff; padding: 32px 20px 24px; text-align: center; }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .header h1 span { font-size: 28px; }
+  .header p { font-size: 14px; opacity: .85; }
+  .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .section { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .section-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title .icon { font-size: 20px; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card); cursor: pointer; font-size: 14px; transition: all .2s; }
+  .tag:hover { border-color: var(--primary); color: var(--primary); }
+  .tag.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tag-sm { padding: 6px 14px; font-size: 13px; }
+  textarea, .input-like { width: 100%; min-height: 100px; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; line-height: 1.6; resize: vertical; font-family: inherit; }
+  textarea:focus { outline: none; border-color: var(--primary); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 28px; border-radius: 24px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .2s; border: none; }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(7,193,96,.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-sm { padding: 6px 16px; font-size: 13px; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text2); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-group { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .result-box { background: #fafafa; border-radius: 8px; padding: 16px; margin-top: 12px; min-height: 60px; white-space: pre-wrap; line-height: 1.8; font-size: 14px; display: none; }
+  .result-box.show { display: block; }
+  .result-box .label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .keyword-input { display: flex; gap: 8px; margin-top: 12px; }
+  .keyword-input input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; }
+  .keyword-input input:focus { outline: none; border-color: var(--primary); }
+  .tone-select { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .loading-dots::after { content: ''; animation: dots 1.2s infinite; }
+  @keyframes dots { 0%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'} }
+  @media (max-width:480px) { .header { padding: 24px 16px 20px; } .header h1 { font-size: 20px; } .container { padding: 12px; } .section { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1><span>✏️</span> 朋友圈文案生成器</h1>
+  <p>选场景 → 选语气 → 一键生成 → 复制即发</p>
+</div>
+<div class="container">
+  <!-- 场景选择 -->
+  <div class="section">
+    <div class="section-title"><span class="icon">📌</span> 选择场景</div>
+    <div class="tag-group" id="scenes">
+      <div class="tag active" data-scene="wechat-selling">微商卖货</div>
+      <div class="tag" data-scene="life">生活分享</div>
+      <div class="tag" data-scene="emotion">情感感悟</div>
+      <div class="tag" data-scene="career">职场成长</div>
+      <div class="tag" data-scene="travel">旅行打卡</div>
+      <div class="tag" data-scene="food">美食种草</div>
+      <div class="tag" data-scene="fitness">健身励志</div>
+      <div class="tag" data-scene="study">学习打卡</div>
+    </div>
+  </div>
+
+  <!-- 语气选择 -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🎭</span> 文案语气</div>
+    <div class="tag-group" id="tones">
+      <div class="tag active" data-tone="warm">温暖治愈</div>
+      <div class="tag" data-tone="cool">高冷极简</div>
+      <div class="tag" data-tone="humor">幽默风趣</div>
+      <div class="tag" data-tone="passion">激情热血</div>
+      <div class="tag" data-tone="dry">干货实用</div>
+    </div>
+  </div>
+
+  <!-- 关键词 -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🔑</span> 关键词（选填）</div>
+    <div class="keyword-input">
+      <input type="text" id="keywords" placeholder="输入产品名、主题或关键词..." maxlength="30">
+    </div>
+  </div>
+
+  <!-- 生成/复制 -->
+  <div class="section">
+    <button class="btn btn-primary" id="generateBtn">✨ 生成文案</button>
+    <div class="result-box" id="resultBox">
+      <div class="label">📄 生成的文案</div>
+      <div id="resultContent"></div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-outline" id="copyBtn">📋 复制文案</button>
+        <button class="btn btn-sm btn-outline" id="regenerateBtn">🔄 换一个</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史 -->
+  <div class="section">
+    <div class="section-title"><span class="icon">📚</span> 最近生成的</div>
+    <div id="historyList" style="font-size:14px;color:var(--text2);line-height:1.8;">
+      <span style="color:#bbb">还没有生成记录</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DB = {
+  'wechat-selling': {
+    warm: ['好产品不需要太多解释，用了就知道。\n\n这几天陆陆续续收到大家的反馈，说真的，比我自己说一万句都暖。\n品质这回事，骗不了人。\n\n💚 还在犹豫的姐妹，放心冲，不好用你来找我。\n\n#好物分享 #良心推荐 #品质生活'],
+    cool: ['不吹不黑。\n\n自己用了3个月，空瓶回购第4次。\n成分干净，效果能打，价格合理。\n\n需要的私信，不多说。\n\n#自用推荐 #不废话'],
+    humor: ['我承认，我是个肤浅的人。\n\n因为这个产品太tm好用了，所以我又来安利了。\n\n用了3天 → 效果出来了\n用了7天 → 同事问我是不是偷偷做了医美\n\n💰 价格：一杯奶茶的钱\n📦 链接：评论区自取\n\n#贫穷使我安利 #真的好用'],
+    passion: ['🔥 如果你也想做一个不被定义的自己\n\n就从今天开始，从选择对的开始\n\n我们卖的不只是产品\n是一种更自由、更自信的生活方式\n\n💪 姐妹，你值得更好的\n\n#女性力量 #自我投资 #做自己的光'],
+    dry: ['【真实测评 · 无广】XX产品使用30天报告\n\n✅ 肤质：混油皮，T区出油严重\n✅ 使用频率：早晚各一次\n✅ 效果：\n  第1周：无明显变化\n  第2周：出油减少30%\n  第3周：毛孔明显细腻\n  第4周：朋友说我皮肤变好了\n\n📊 结论：值得一试，但不神话\n\n#真实测评 #护肤干货']
+  },
+  life: {
+    warm: ['生活就是一些小小的确定的幸福。\n\n今天的咖啡刚好不苦，\n阳光刚好不晒，\n你刚好不在我身边，但我依然觉得日子温暖。\n\n💛 愿我们都能在平凡里找到光。\n\n#生活记录 #小确幸 #日常'],
+    cool: ['今天。\n咖啡。\n晴天。\n挺好。\n\n#日常'],
+    humor: ['我发誓今天一定要早睡。\n\n然后我看了眼手机。\n现在是凌晨2:17。\n\n晚安（其实已经是早安了）。\n\n#熬夜冠军 #日常打脸'],
+    passion: ['平凡的日子也要过得闪闪发光！✨\n\n今天完成了一件拖了很久的事\n突然觉得自己超棒\n\n不管今天过得怎么样\n明天太阳照常升起\n你也是 ☀️\n\n#热爱生活 #每一天都是新的'],
+    dry: ['极简生活清单：30天实践总结\n\n📋 已清理：\n- 闲置衣物28件 → 回收\n- 不常用APP 15个 → 卸载\n- 无关社交3个 → 退出\n\n📈 效果：\n- 每天省出1.5小时\n- 焦虑感下降60%\n- 存款多了（因为不乱买了）\n\n#极简生活 #断舍离 #生活效率']
+  },
+  emotion: {
+    warm: ['有些人来了又走，\n但留下的温度还在。\n\n不遗憾，也不挽留。\n谢谢你路过我的世界，\n哪怕只是一阵风。\n\n🍃 缘起缘灭，皆是最好的安排。\n\n#情感 #随缘 #晚安'],
+    cool: ['散了。\n不恨。\n不念。\n各自安好。\n\n#释怀'],
+    humor: ['今天翻到前任的照片。\n发现自己已经毫无波澜了。\n甚至还有点想笑——\n当年我眼光就这？？\n\n谢谢时光，治好了我的眼疾。\n\n#前任 #清醒了 #感谢时间'],
+    passion: ['亲爱的，你值得被好好爱着 ❤️\n\n不是因为你多优秀\n而是因为爱本身不需要条件\n\n离开错的人，不是失去\n是给对的人腾位置\n\n别低头，皇冠会掉\n别流泪，前任会笑\n\n#爱自己 #情感语录 #女性成长'],
+    dry: ['分手后重建自我的5个阶段（亲身经历）\n\n1️⃣ 否认期：觉得还能挽回（1-3天）\n2️⃣ 愤怒期：凭什么（3-7天）\n3️⃣ 谈判期：如果当初…（1-2周）\n4️⃣ 抑郁期：什么都不想做（2-4周）\n5️⃣ 接受期：开始关注自己（1-2月）\n\n💡 现在是第4个月，前所未有的好。\n你也会走出来的。\n\n#分手 #自我成长 #心理学']
+  },
+  career: {
+    warm: ['工作第5年，我终于明白了一个道理。\n\n不是你不够努力，\n是你的努力没有被放在对的地方。\n\n别急着否定自己。\n一棵树也不是一天长成的。\n\n🌱 慢慢来，比较快。\n\n#职场感悟 #成长 #打工人'],
+    cool: ['做了。\n对了。\n下班了。\n\n效率是最好的竞争力。\n\n#职场 #效率'],
+    humor: ['今天老板又画饼了。\n\n我默默打开饿了么\n给自己加了个鸡腿\n\n饼是你的，鸡腿是我的\n咱们都有光明的未来 🍗\n\n#打工人 #职场日常 #画饼'],
+    passion: ['别人在睡觉，你在成长。\n\n这就是差距。\n\n🔥 不要抱怨起点低\n你的努力就是最好的杠杆\n\n3年后回头看\n你会感谢现在拼命的自己\n\n#奋斗 #职场成长 #励志'],
+    dry: ['【干货】职场新人必知的5个潜规则\n\n1️⃣ 永远不要在群里@领导并追问\n2️⃣ 汇报工作先说结果，再说过程\n3️⃣ 不要跟同事吐槽公司\n4️⃣ 主动汇报比等领导问要强100倍\n5️⃣ 下班后回消息是加分，不回是本分\n\n#职场干货 #新人必看']
+  },
+  travel: {
+    warm: ['见过山，见过海，\n才发现自己有多渺小。\n\n但渺小也没关系。\n能感受到风的温度、花的香气、陌生人的微笑，\n就已经很幸运了。\n\n🌍 下一站，是哪里呢？\n\n#旅行 #在路上 #治愈系'],
+    cool: ['起飞。\n落地。\n新的城市。\n旧的自己。\n\n#旅行 #说走就走'],
+    humor: ['朋友圈以为我在欧洲。\n\n实际上我：在景点排队2小时\n拍照5分钟\n然后找厕所又排了20分钟\n\n但是风景是真的好看！\n值了！（咬牙切齿）\n\n#旅行真相 #美照背后'],
+    passion: ['世界那么大，我要去看看 🌏\n\n不是逃避生活\n是去确认这世界比想象中更精彩\n\n每一段旅途都在告诉我：\n你还活着，你可以，你去吧！\n\n✈️ 下一张机票已经买好了\n\n#旅行 #自由 #探索世界'],
+    dry: ['【攻略】XX地3天2晚人均800元全攻略\n\n🏨 住宿：XX民宿，提前1周订，160/晚\n🍜 美食：推荐3家地道小店（人均30-60）\n🚗 交通：公交+共享单车最划算\n📸 拍照点：5个出片机位（附地图）\n\n💰 总花费：796元\n\n#旅行攻略 #穷游 #省钱']
+  },
+  food: {
+    warm: ['好的食物，是有温度的。\n\n不是多贵，不是多精致\n是吃到嘴里的那一瞬间\n觉得一切都值得了\n\n🍜 今天这碗面，我吃到想哭。\n\n#美食 #治愈 #深夜食堂'],
+    cool: ['好吃。\n下次还来。\n\n#美食 #探店'],
+    humor: ['减肥第3天。\n我闺蜜说：你确定不是在搞笑？\n\n她刚说完我就吃了顿火锅。\n\n是的，我在自欺欺人。\n但是火锅真的太好吃了呜呜呜\n\n#减肥是明天的事 #火锅 #真香'],
+    passion: ['吃货宣言 🍔🍟🌮🍣\n\n没有什么是一顿火锅解决不了的\n如果有，那就两顿！\n\n美食面前，热量算什么东西！\n今天不减肥，今天只快乐！\n\n#吃货 #美食不可辜负'],
+    dry: ['【探店报告】XXX餐厅全面评测\n\n📍 位置：XX路XX号\n💰 人均：120-150元\n⭐ 综合评分：4.2/5\n\n✅ 优点：\n- 环境好，适合约会\n- 招牌菜XX确实惊艳\n- 服务态度不错\n\n❌ 缺点：\n- 等位时间长（40分钟+）\n- 价格略高\n\n📝 结论：值得一吃，但别周末去\n\n#探店 #美食评测']
+  },
+  fitness: {
+    warm: ['第100天打卡完成。\n\n从1个俯卧撑都做不了\n到现在一口气30个\n\n不是变强了\n是学会了不放弃\n\n💪 你流的每一滴汗，身体都记得。\n\n#健身 #坚持 #蜕变'],
+    cool: ['练了。\n酸了。\n明天继续。\n\n#健身日常'],
+    humor: ['健身第1天：我是最靓的仔\n\n健身第7天：我是谁我在哪\n健身第30天：镜子里的肌肉好像大了一丢丢？\n健身第60天：不练浑身难受\n\n原来健身的终极形态是——\n斯德哥尔摩综合症。\n\n#健身 #真香 #肌肉养成'],
+    passion: ['🔥 你羡慕的身材，都是用汗水换来的\n\n没有人天生就是好身材\n你看到的每一块肌肉\n背后都是无数个想放弃却没放弃的瞬间\n\n别等了！\n现在开始，3个月后你会感谢自己\n\n#健身 #蜕变 #自律给我自由'],
+    dry: ['【干货】新手健身30天入门计划\n\n📅 第1-7天：适应期\n  - 每天20分钟有氧（快走/慢跑）\n  - 10分钟拉伸\n\n📅 第8-14天：基础力量\n  - 深蹲3组×12次\n  - 俯卧撑3组×8次\n  - 平板支撑3组×30秒\n\n📅 第15-30天：进阶\n  - 增加重量/次数\n  - 加入HIIT训练\n\n⚠️ 重点：动作标准比重量更重要\n\n#健身干货 #新手入门']
+  },
+  study: {
+    warm: ['学习这件事，慢就是快。\n\n今天又弄懂了一个之前完全不懂的概念\n那种「啊原来是这样」的感觉\n比什么都有成就感\n\n📚 继续前进，不回头。\n\n#学习打卡 #成长 #每天进步一点点'],
+    cool: ['第37天。\n✓ 今日完成\n✓ 明天继续\n\n#学习打卡'],
+    humor: ['今日学习成果：\n\n打开书：马冬梅\n合上书：马什么梅\n再打开：马冬梅！\n考试时：孙红雷\n\n淦。\n\n#学习日常 #记不住 #心态崩了'],
+    passion: ['📚 乾坤未定，你我皆是黑马！\n\n比你优秀的人还在努力\n你凭什么躺平？\n\n每天多学1小时\n一年就是365小时\n足够你掌握一门新技能\n\n冲！今天的学习任务必须完成！\n\n#学习 #奋斗 #逆袭'],
+    dry: ['【学习方法】如何1小时完成3小时的学习量\n\n1️⃣ 番茄工作法（25+5循环）\n   效率提升50%，亲测有效\n\n2️⃣ 费曼学习法\n   用自己的话讲出来，讲不通就是没真懂\n\n3️⃣ 主动回忆法\n   看完一章立刻合上书复述\n   比反复阅读有效10倍\n\n4️⃣ 间隔重复\n   1天→3天→7天→30天复习\n   记忆留存率从20%升到80%\n\n#学习方法 #效率 #学霸秘籍']
+  }
+};
+
+let history = [];
+let currentResult = '';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function getSelected(container) {
+  return container.querySelector('.tag.active');
+}
+
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generate() {
+  const scene = getSelected(document.getElementById('scenes')).dataset.scene;
+  const tone = getSelected(document.getElementById('tones')).dataset.tone;
+  const kw = document.getElementById('keywords').value.trim();
+  const pool = DB[scene]?.[tone];
+  if (!pool) { showToast('该组合暂无文案，换一个试试'); return; }
+  let text = pickRandom(pool);
+  if (kw) text = text.replace(/XX/g, kw);
+  currentResult = text;
+  document.getElementById('resultContent').textContent = text;
+  document.getElementById('resultBox').classList.add('show');
+  history.unshift(text);
+  if (history.length > 10) history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!history.length) { el.innerHTML = '<span style="color:#bbb">还没有生成记录</span>'; return; }
+  el.innerHTML = history.map((t, i) => `<div style="padding:8px 0;border-bottom:1px solid #eee;cursor:pointer" onclick="document.getElementById('resultContent').textContent=this.textContent;document.getElementById('resultBox').classList.add('show');showToast('已加载')">${t.slice(0,60)}${t.length>60?'...':''}</div>`).join('');
+}
+
+document.getElementById('scenes').addEventListener('click', e => {
+  const tag = e.target.closest('.tag'); if (!tag) return;
+  tag.parentElement.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+  tag.classList.add('active');
+});
+
+document.getElementById('tones').addEventListener('click', e => {
+  const tag = e.target.closest('.tag'); if (!tag) return;
+  tag.parentElement.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+  tag.classList.add('active');
+});
+
+document.getElementById('generateBtn').addEventListener('click', generate);
+document.getElementById('regenerateBtn').addEventListener('click', generate);
+document.getElementById('copyBtn').addEventListener('click', () => {
+  if (!currentResult) return;
+  navigator.clipboard.writeText(currentResult).then(() => showToast('✅ 已复制到剪贴板')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = currentResult; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('✅ 已复制到剪贴板');
+  });
+});
+
+// initial generate
+generate();
+ </script>
+ 
+ <!-- 赞赏码 -->
+ <div style="display:flex;justify-content:center;padding:0 16px 24px;margin-top:-8px">
+   <div style="background:#fff;border-radius:12px;padding:20px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);max-width:400px;width:100%">
+     <p style="font-size:13px;color:#999;margin-bottom:10px">☕ 如果对你有帮助，欢迎赞赏支持</p>
+     <img src="alipay_qr.jpg" style="width:130px;height:130px;border-radius:8px;cursor:pointer" alt="支付宝赞赏码" onclick="alert('长按或截图保存二维码，打开支付宝扫一扫即可赞赏')">
+     <p style="font-size:11px;color:#bbb;margin-top:6px">打开支付宝扫一扫 ↑</p>
+   </div>
+ </div>
+ 
+ </body>
+ </html>

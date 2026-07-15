@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI短视频脚本生成器 - 抖音/快手脚本一键出</title>
+<style>
+:root { --primary: #FF2442; --primary-dark: #e0203a; --bg: #f5f5f5; --card: #fff; --text: #333; --text2: #666; --border: #eee; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+.header { background:linear-gradient(135deg,#FF2442,#d41b34); color:#fff; padding:32px 20px 24px; text-align:center; }
+.header h1 { font-size:24px; font-weight:700; margin-bottom:6px; }
+.header h1 span { font-size:28px; }
+.header p { font-size:14px; opacity:.85; }
+.container { max-width:720px; margin:0 auto; padding:16px; }
+.section { background:var(--card); border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.section-title { font-size:16px; font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.section-title .icon { font-size:20px; }
+.tag-group { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { padding:8px 16px; border-radius:20px; border:1.5px solid var(--border); background:var(--card); cursor:pointer; font-size:14px; transition:all .2s; }
+.tag:hover { border-color:var(--primary); color:var(--primary); }
+.tag.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 28px; border-radius:24px; font-size:15px; font-weight:600; cursor:pointer; transition:all .2s; border:none; }
+.btn-primary { background:var(--primary); color:#fff; width:100%; }
+.btn-primary:hover { background:var(--primary-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(255,36,66,.3); }
+.btn-sm { padding:6px 16px; font-size:13px; }
+.btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--text2); }
+.btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+.btn-group { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.result-box { background:#fafafa; border-radius:8px; padding:16px; margin-top:12px; min-height:60px; white-space:pre-wrap; line-height:1.8; font-size:14px; display:none; font-family:inherit; }
+.result-box.show { display:block; }
+.result-box .label { font-size:12px; color:var(--text2); margin-bottom:8px; }
+.result-box .meta { font-size:12px; color:#999; margin-top:8px; border-top:1px solid #eee; padding-top:8px; }
+input[type=text] { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; }
+input[type=text]:focus { outline:none; border-color:var(--primary); }
+select { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; background:#fff; }
+select:focus { outline:none; border-color:var(--primary); }
+.toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.8); color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:99; }
+.toast.show { opacity:1; }
+.form-row { margin-bottom:12px; }
+.form-row label { display:block; font-size:13px; color:var(--text2); margin-bottom:4px; font-weight:500; }
+@media (max-width:480px) { .header { padding:24px 16px 20px; } .header h1 { font-size:20px; } .container { padding:12px; } .section { padding:16px; } }
+</style>
+</head>
+<body>
+<div class="header">
+<h1><span>🎬</span> 短视频脚本生成器</h1>
+<p>选赛道 → 选类型 → 输入主题 → 15秒出脚本</p>
+</div>
+<div class="container">
+<div class="section">
+<div class="section-title"><span class="icon">🎯</span> 选择赛道</div>
+<div class="tag-group" id="niches">
+<div class="tag active" data-niche="goods">带货/好物</div>
+<div class="tag" data-niche="knowledge">知识分享</div>
+<div class="tag" data-niche="life">生活记录</div>
+<div class="tag" data-niche="tech">科技数码</div>
+<div class="tag" data-niche="food">美食探店</div>
+<div class="tag" data-niche="fashion">穿搭美妆</div>
+<div class="tag" data-niche="tutorial">教程/干货</div>
+<div class="tag" data-niche="fun">娱乐搞笑</div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title"><span class="icon">🎥</span> 视频类型</div>
+<div class="tag-group" id="vidTypes">
+<div class="tag active" data-type="popular">爆款开头型</div>
+<div class="tag" data-type="story">故事叙述型</div>
+<div class="tag" data-type="list">清单罗列型</div>
+<div class="tag" data-type="qa">问答互动型</div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title"><span class="icon">📝</span> 视频主题</div>
+<input type="text" id="topic" placeholder="例：这款蓝牙耳机到底值不值？/ 30天减脂食谱分享" maxlength="50">
+</div>
+
+<div class="section">
+<div class="section-title"><span class="icon">⏱️</span> 视频时长</div>
+<select id="duration">
+<option value="15">15秒（短视频）</option>
+<option value="30" selected>30秒（标准）</option>
+<option value="60">60秒（深度内容）</option>
+<option value="120">2分钟（详细教程）</option>
+</select>
+</div>
+
+<div class="section">
+<button class="btn btn-primary" id="generateBtn">✨ 生成脚本</button>
+<div class="result-box" id="resultBox">
+<div class="label">🎬 脚本内容</div>
+<div id="resultContent"></div>
+<div class="btn-group">
+<button class="btn btn-sm btn-outline" id="copyBtn">📋 复制脚本</button>
+<button class="btn btn-sm btn-outline" id="regenerateBtn">🔄 换一个</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DB = JSON.parse(`{"goods":{"popular":["【0-3秒｜黄金开头】\\n🔥 千万别买这个XX！除非你想……\\n（展示产品，制造悬念）\\n\\n【3-10秒｜痛点暴击】\\n你是不是也有这些问题？\\n（列举2-3个使用痛点）\\n我以前也是，直到遇到了它……\\n\\n【10-20秒｜产品展示】\\n（特写镜头展示产品细节）\\n看这个做工 / 这个质感 / 这个效果\\n真的绝了！\\n\\n【20-25秒｜使用效果】\\n（前后对比 / 使用场景展示）\\n用了之后的变化，肉眼可见\\n\\n【25-30秒｜行动号召】\\n👇 链接在左下角\\n现在下单还送XX\\n手慢无，冲！","【0-3秒｜黄金开头】\\n姐妹们！这个XX我真的藏不住了！\\n\\n【3-8秒｜痛点引入】\\n之前我也踩过很多坑\\n贵的用完心疼，便宜的又没效果\\n直到我发现了它——\\n\\n【8-20秒｜产品安利】\\n（展示产品外观+使用过程）\\n第一，XX功能太绝了……\\n第二，性价比无敌……\\n第三，颜值还这么高……\\n\\n【20-25秒｜真实感受】\\n说实话，我用了一个月才来推荐的\\n真心觉得好才敢说\\n\\n【25-30秒｜引导】\\n需要的姐妹评论区扣1\\n我把链接发你！","【0-3秒｜黄金开头】\\n❗99%的人都不知道，XX还能这样用！\\n\\n【3-8秒｜反常识引入】\\n你是不是一直以为XX只能做XX？\\n那今天这条视频一定要看完\\n\\n【8-22秒｜多场景展示】\\n场景一：……\\n场景二：……\\n场景三：……\\n每一个都超实用！\\n\\n【22-28秒｜使用技巧】\\n最后再分享一个小窍门：\\n（独家使用技巧）\\n\\n【28-30秒｜互动引导】\\n关注我，每天分享一个实用好物！"],"story":["【开头｜引入故事】\\n「说实话，我一开始是拒绝的……」\\n\\n【发展｜转折点】\\n直到上个月闺蜜非要塞给我一个XX\\n说：你试试，不好用我包退\\n我心想：行吧，给个面子\\n\\n【高潮｜效果惊人】\\n结果用了3天……\\n真香。\\n（展示使用前后的变化）\\n\\n【结尾｜行动号召】\\n现在我已经安利给全办公室了\\n链接放这里了，需要的自取👇","【开头｜身份带入】\\n「我就是那个买什么都踩雷的人」\\n\\n【发展｜相遇】\\n直到我遇到了XX\\n一开始只是抱着试试的心态\\n没想到——\\n\\n【高潮｜反转】\\n它竟然！真的！有用！\\n（展示产品效果）\\n\\n【结尾｜推荐】\\n如果你跟我一样容易踩雷\\n可以试试这个，真心推荐"],"list":["【开头｜结果前置】\\n买了XX之后，我后悔了3件事 😱\\n\\n【正文｜清单展示】\\n后悔没早点买！\\n第1个好处：……\\n第2个好处：……\\n第3个好处：……\\n\\n【结尾｜总结推荐】\\n总的来说，XX是我今年买过最值的\\n没有之一！","【开头｜结果前置】\\n用XX的第30天，我的变化\\n\\n【正文｜对比清单】\\n第1天：……\\n第7天：……\\n第15天：……\\n第30天：✅ 效果肉眼可见\\n\\n【结尾｜总结】\\n坚持就是胜利，姐妹们冲！"],"qa":["【开头｜提问引爆】\\n「XX到底值不值得买？看完这3点再决定」\\n\\n【问答1｜核心问题】\\nQ：XX贵不贵？\\nA：和同类比其实不算贵，而且效果好……\\n\\n【问答2｜效果问题】\\nQ：真的有效果吗？\\nA：我用了一个月，效果是这样的（展示）\\n\\n【问答3｜适用人群】\\nQ：适合什么人？\\nA：特别适合XX人群，因为……\\n\\n【结尾｜总结】\\n所以我的结论是：值得一试 👇"]},"knowledge":{"popular":["【0-3秒｜反常识开头】\\n「99%的人都不知道，XX其实是错的！」\\n\\n【3-12秒｜颠覆认知】\\n从小到大我们都以为XX是对的\\n但最新的研究告诉你——\\n（给出反常识观点）\\n是不是很震惊？\\n\\n【12-22秒｜科学解释】\\n为什么会这样？原因有3点：\\n第一，……\\n第二，……\\n第三，……\\n\\n【22-28秒｜实用建议】\\n那我们应该怎么做呢？\\n（给出1-2条实用建议）\\n\\n【28-30秒｜互动】\\n学会了吗？点个赞收藏一下\\n以后慢慢看！","【0-3秒｜悬念开头】\\n「XX的原理，其实很简单」\\n\\n【3-10秒｜建立认知】\\n很多人觉得XX很难\\n其实用一个比喻就能讲清楚\\n（通俗类比）\\n\\n【10-22秒｜核心知识】\\n三个关键点：\\n📍 点一：……\\n📍 点二：……\\n📍 点三：……\\n\\n【22-28秒｜总结】\\n简单说就是：……\\n（一句话总结）\\n\\n【28-30秒｜引导关注】\\n关注我，每天一个知识点！"],"story":["【开头｜个人经历】\\n「我曾经也因为XX，走了很多弯路」\\n\\n【发展｜学习过程】\\n当时我花了很多时间研究\\n看了XX本书，请教了XX位专家\\n最后发现——答案远比想象中简单\\n\\n【高潮｜核心认知】\\n原来XX的本质是……\\n（一句话说透核心观点）\\n\\n【结尾｜传递价值】\\n如果你也在XX上困惑\\n这个道理早点知道就好了","【开头｜问题引入】\\n「你有没有想过，为什么XX会这样？」\\n\\n【发展｜探索过程】\\n我带着这个问题，翻了很多资料\\n终于找到了答案\\n\\n【高潮｜核心答案】\\n其实原因很简单：……\\n\\n【结尾｜升华】\\n知识就是力量\\n希望你也能用得上！"],"list":["【开头｜价值预告】\\n「XX的5个真相，第3个99%的人都不知道」\\n\\n【正文｜清单】\\n❶ ……\\n❷ ……\\n❸ ……\\n❹ ……\\n❺ ……\\n\\n【结尾｜互动】\\n你中了几个？评论区告诉我！","【开头｜痛点引入】\\n「关于XX，你需要知道的3件事」\\n\\n【正文｜干货清单】\\n❶ 第一件事：……\\n❷ 第二件事：……\\n❸ 第三件事：……\\n\\n【结尾｜总结】\\n记住这3点，少走弯路！"],"qa":["【开头｜提问】\\n「关于XX，最常见的3个问题」\\n\\n【正文｜Q&A】\\nQ1：XX是什么？\\nA1：简单说就是……\\n\\nQ2：XX有什么用？\\nA2：最大的作用是……\\n\\nQ3：怎么开始学XX？\\nA3：建议从……开始\\n\\n【结尾｜互动】\\n还有什么问题？评论区问我！"]},"life":{"popular":["【0-3秒｜日常开头】\\n「普通人的一天，能有多治愈？」\\n\\n【3-12秒｜日常生活展示】\\n早上7点，闹钟响了\\n一杯咖啡，一片吐司\\n（展示生活片段 + 轻松BGM）\\n\\n【12-22秒｜小确幸瞬间】\\n路边遇到的小猫\\n同事分享的小零食\\n下班后的夕阳\\n——这些瞬间让生活变得可爱\\n\\n【22-28秒｜感悟】\\n生活不需要多精彩\\n温柔就很好\\n\\n【28-30秒｜结尾】\\n你的今天过得怎么样？","【0-3秒｜真实自白】\\n「独居第3年，我终于学会了……」\\n\\n【3-12秒｜独居生活展示】\\n一个人吃饭、一个人看电影\\n一个人去医院\\n听起来很孤独？但其实很自由\\n\\n【12-22秒｜成长变化】\\n从害怕独处到享受独处\\n学会了照顾好自己\\n学会了跟自己对话\\n\\n【22-28秒｜感悟】\\n独居不是孤独\\n是跟自己相处的必修课\\n\\n【28-30秒｜互动】\\n你也是独居吗？评论区握个手"],"story":["【开头｜引入】\\n「那天我加班到凌晨2点……」\\n\\n【发展｜意外发现】\\n回家的路上，看到便利店还开着\\n走进去买了个饭团\\n店员小姐姐笑着说「辛苦了」\\n\\n【高潮｜感触】\\n那一刻突然鼻子一酸\\n原来在这座城市里\\n陌生人也能给你温暖\\n\\n【结尾｜升华】\\n后来每次加班，我都会去那家便利店\\n不是为了饭团\\n是为了那句「辛苦了」","【开头｜引入】\\n「辞职第30天，我后悔了」\\n\\n【发展｜转折】\\n是的，我后悔没有早点辞。\\n\\n【高潮｜原因】\\n30天里我做了很多以前没时间做的事\\n学了画画、去了旅行、看了很多书\\n不是躺平，是换一种方式生活\\n\\n【结尾｜感悟】\\n有时候停下来，是为了走得更远"],"list":["【开头｜引入】\\n「30岁之前，一定要做的5件事」\\n\\n【正文｜清单】\\n❶ 一个人旅行一次\\n❷ 存够一笔fuck you money\\n❸ 学会拒绝\\n❹ 培养一个可以独处的爱好\\n❺ 学会做饭\\n\\n【结尾｜互动】\\n你完成了几个？","【开头｜引入】\\n「让自己快乐的10件小事」\\n\\n【正文】\\n1. 晒15分钟太阳\\n2. 喝一杯喜欢的饮料\\n3. 跟朋友聊聊天\\n4. 听一首老歌\\n5. 整理房间\\n6. 看一部搞笑电影\\n7. 散个步\\n8. 写写日记\\n9. 给自己买束花\\n10. 早点睡觉\\n\\n【结尾｜互动】\\n你今天做了几件？"],"qa":["【开头｜引入】\\n「被问了很多次的问题：怎么度过低谷期？」\\n\\n【Q&A】\\nQ：低谷期正常吗？\\nA：太正常了，每个人都会经历\\n\\nQ：低谷期应该做什么？\\nA：不要做重大决定，照顾好身体，少自责\\n\\nQ：低谷期怎么走出来？\\nA：时间是良药，但主动行动会更快——\\n1. 找人说说话\\n2. 运动出汗\\n3. 做点小事找回掌控感\\n\\n【结尾】\\n你也在低谷期吗？别怕，会过去的"]},"tech":{"popular":["【0-3秒｜震撼开头】\\n「这个XXX也太离谱了吧！」\\n\\n【3-12秒｜产品介绍】\\n（展示产品外观/功能）\\n这配置、这价格、这颜值\\n2026年真的卷疯了\\n\\n【12-22秒｜核心卖点】\\n3个不得不买的理由：\\n① 性能：……\\n② 价格：……\\n③ 体验：……\\n\\n【22-28秒｜总结推荐】\\n一句话总结：XX人群闭眼入\\n\\n【28-30秒｜引导】\\n你觉得怎么样？评论区聊聊","【0-3秒｜痛点开头】\\n「千万别买XXX，除非你看完这条」\\n\\n【3-12秒｜痛点分析】\\n很多人买了XXX就后悔\\n因为根本不了解自己的需求\\n我帮你分析清楚——\\n\\n【12-22秒｜选购指南】\\n预算XX以内，选这款\\n追求性能，选那款\\n颜值党，看这款\\n\\n【22-28秒｜避坑建议】\\n最后提醒一句：千万别踩这个坑\\n\\n【28-30秒｜关注引导】\\n关注我，帮你选到最适合的！"],"story":["【开头｜引入】\\n「从XX换到XX，我的真实感受」\\n\\n【发展｜体验变化】\\n用了3年XX，一直觉得还行\\n直到换了XX，才知道什么叫\\n「原来科技已经发展到这个程度了」\\n\\n【高潮｜具体体验】\\n（对比两代产品的差异）\\n最让我惊艳的是……\\n每次用都会感叹：回不去了\\n\\n【结尾｜建议】\\n预算够的话，建议直接上XX\\n早买早享受","【开头｜引入】\\n「我是怎么从数码小白变成朋友的咨询顾问的」\\n\\n【发展｜学习过程】\\n一开始我也不懂\\n后来因为买错亏了不少钱\\n开始认真研究……\\n\\n【高潮｜经验总结】\\n研究了一年，我发现选数码很简单\\n就看3个指标：……、……、……\\n\\n【结尾｜分享】\\n现在朋友买数码都来问我\\n你也可以！"],"list":["【开头｜引入】\\n「2026年最值得买的XX Top 5」\\n\\n❶ 第5名：……\\n❷ 第4名：……\\n❸ 第3名：……\\n❹ 第2名：……\\n❺ 第1名：……\\n\\n【结尾｜互动】\\n你用的哪款？在不在榜单里？","【开头｜引入】\\n「买XX的3个黄金法则」\\n\\n法则1：看核心参数，别看广告词\\n法则2：先定预算，再选产品\\n法则3：参考真实评测，别信软文\\n\\n【结尾】\\n记住这3条，买XX不被坑"],"qa":["【开头｜引入】\\n「关于XX，你最关心的3个问题」\\n\\nQ1：XX和XX怎么选？\\nA1：看你的核心需求……\\n\\nQ2：XX值不值得多花钱？\\nA2：如果你需要XX功能，值得；否则不必要\\n\\nQ3：什么时候买最划算？\\nA3：618/双11/新品发布后3个月\\n\\n【结尾】\\n还有什么问题？评论区见！"]},"food":{"popular":["【0-3秒｜饥饿开头】\\n「在XX，人均60吃到扶墙出！」\\n\\n【3-12秒｜美食展示】\\n（快速剪辑菜品特写）\\n这一盘，绝了！\\n这一口，我直接升天！\\n\\n【12-22秒｜详细介绍】\\n必点菜推荐：\\n❶ XX：招牌菜，入口即化\\n❷ XX：性价比之王\\n❸ XX：颜值担当，拍照必点\\n\\n【22-28秒｜价格＋地址】\\n人均XX，地址在XX路\\n（展示环境）\\n\\n【28-30秒｜互动】\\n收藏起来，周末去！","【0-3秒｜对比开头】\\n「上海最好吃的XX，我替你们试过了」\\n\\n【3-12秒｜探店过程】\\n（展示餐厅环境、排队情况）\\n排队XX分钟，终于吃到了！\\n\\n【12-22秒｜菜品评测】\\n✅ 值得点的：\\n❌ 踩雷的：\\n\\n【22-28秒｜总结】\\n总体评分：XX/10\\n值得专门去吗？……\\n\\n【28-30秒｜引导】\\n关注我，带你吃遍XX！"],"story":["【开头｜引入】\\n「第一次来XX，被一碗面感动到了」\\n\\n【发展｜意外发现】\\n本来只是路过\\n被香味勾了进去\\n老板是个大爷，做了30年\\n\\n【高潮｜味道】\\n第一口下去，眼泪差点出来\\n不是多高级的味道\\n是小时候外婆做的那种味道\\n\\n【结尾｜升华】\\n有时候最打动人心的\\n不是米其林三星\\n而是一家开了30年的小店","【开头｜引入】\\n「为一个吃的跑300公里，值得吗？」\\n\\n【发展｜路途】\\n早上6点起床赶高铁\\n就为了传说中的XX\\n\\n【高潮｜吃到了】\\n当它入口的那一刻\\n觉得一切都值了\\n\\n【结尾｜结论】\\n值得。下次还来。"],"list":["【开头｜引入】\\n「XX必吃的5家店，我不允许你不知道」\\n\\n❶ XX餐厅 —— 招牌：XX\\n❷ XX小吃 —— 人均20吃到撑\\n❸ XX甜品 —— 拍照绝美\\n❹ XX烧烤 —— 夜宵首选\\n❺ XX火锅 —— 排队也要吃\\n\\n【结尾】\\n你吃过几家？","【开头｜引入】\\n「深夜放毒：那些让我念念不忘的美食」\\n\\n1. XX的火锅\\n2. XX的日料\\n3. XX的烧烤\\n4. XX的甜品\\n\\n【结尾】\\n哪一个是你心中的白月光？"],"qa":["【开头｜引入】\\n「关于XX的美食攻略，问得最多的5个问题」\\n\\nQ1：XX什么时候去不用排队？\\nA1：工作日中午11点前\\n\\nQ2：XX什么必点？\\nA2：……\\n\\nQ3：XX人均多少？\\nA3：……\\n\\nQ4：XX适合约会吗？\\nA4：……\\n\\nQ5：XX有包厢吗？\\nA5：……\\n\\n【结尾】\\n还有什么想问的？评论区告诉我！"]},"fashion":{"popular":["【0-3秒｜视觉冲击】\\n「一条裙子，搞定一周穿搭！」\\n\\n【3-12秒｜穿搭展示】\\n（快速切换不同搭配）\\n周一：通勤风（+西装外套）\\n周二：约会风（+小白鞋）\\n周三：休闲风（+牛仔外套）\\n……\\n\\n【12-22秒｜单品细节】\\n这件YYDS的理由：\\n版型好、显瘦、百搭\\n（展示上身效果）\\n\\n【22-28秒｜价格＋购买】\\n只要XX元，一杯奶茶钱换一周快乐\\n\\n【28-30秒】\\n链接在评论区👇","【0-3秒｜痛点开头】\\n「梨形身材的姐妹，这条裤子必入！」\\n\\n【3-12秒｜身材分析】\\n梨形身材的痛我都懂：\\n腰细腿粗，买裤子永远不合身\\n直到我发现了这条——\\n\\n【12-22秒｜上身效果】\\n（前后对比/360度展示）\\n高腰设计→遮小肚子\\nA字版型→遮大腿\\n垂感面料→显腿直\\n\\n【22-28秒｜搭配建议】\\n搭白T恤干净清爽\\n搭衬衫通勤必备\\n\\n【28-30秒｜引导】\\n需要的姐妹评论区告诉我！"],"story":["【开头｜引入】\\n「从不会穿到被夸会穿，我只做了一件事」\\n\\n【发展｜转变过程】\\n以前我的衣柜全是黑白灰\\n不是不想穿彩色，是不会搭\\n直到我学会了3个配色公式\\n\\n【高潮｜穿搭展示】\\n公式1：同色系搭配（高级感）\\n公式2：基础色+亮色（有亮点）\\n公式3：上紧下松/上松下紧（平衡感）\\n\\n【结尾｜鼓励】\\n穿搭没有标准答案\\n自信就是最好的单品","【开头｜引入】\\n「买买买10年，我发现衣柜里最常穿的是……」\\n\\n【发展｜断舍离】\\n扔掉了XX件衣服之后\\n留下的都是经典款\\n\\n【高潮｜衣橱必备清单】\\n5件永远不会过时的单品：\\n1. 白衬衫\\n2. 小黑裙\\n3. 牛仔裤\\n4. 针织衫\\n5. 风衣\\n\\n【结尾｜建议】\\n少买快时尚，多买经典款\\n品质比数量重要"],"list":["【开头｜引入】\\n「2026年秋季必入的5件单品」\\n\\n❶ 针织开衫 —— 百搭第一名\\n❷ 阔腿裤 —— 遮肉显瘦\\n❸ 马丁靴 —— 增高神器\\n❹ 链条包 —— 提升精致度\\n❺ 丝巾 —— 小细节大改变\\n\\n【结尾】\\n你有几件？","【开头｜引入】\\n「显瘦穿搭的5个小心机」\\n\\n① 腰线要高\\n② 露脚踝\\n③ V领显脸小\\n④ 竖条纹显瘦\\n⑤ 同色系显高\\n\\n【结尾｜互动】\\n你学会了吗？"],"qa":["【开头｜引入】\\n「被问了很多次的穿搭问题，统一回答」\\n\\nQ1：小个子怎么穿显高？\\nA1：高腰裤+短上衣是黄金公式\\n\\nQ2：微胖怎么穿显瘦？\\nA2：选对版型比选对颜色重要\\n\\nQ3：预算有限怎么提升衣品？\\nA3：先买基础款，再买设计款\\n\\n【结尾】\\n还有什么问题？评论区见！"]},"tutorial":{"popular":["【0-3秒｜结果展示】\\n「3步搞定XXX，有手就会！」\\n\\n【3-8秒｜前展示】\\n这是你现在的水平：……\\n（展示问题/痛点）\\n\\n【8-20秒｜详细步骤】\\n👇 跟着我一步步来\\nStep 1：……\\nStep 2：……\\nStep 3：……\\n\\n【20-26秒｜后展示】\\n看，是不是很简单！\\n（展示完成效果）\\n\\n【26-30秒｜订阅引导】\\n学会了吗？点个赞支持一下！","【0-3秒｜悬念开头】\\n「这个方法让我XX效率提升了300%」\\n\\n【3-8秒｜引入】\\n先说我以前怎么做的：\\n耗时又费力，效果还一般\\n\\n【8-22秒｜方法展示】\\n直到我用了一个超简单的方法：\\n（分步骤演示）\\n\\n【22-28秒｜效果总结】\\n用了这个方法后：\\n时间节省了XX%\\n效果提升了XX%\\n\\n【28-30秒｜引导】\\n赶紧试试，不好用你来找我！"],"story":["【开头｜引入】\\n「为了学会XX，我花了3000块报班\\n最后发现了一个免费的方法……」\\n\\n【发展｜学习经历】\\n报班学的都是理论知识\\n真正让我学会的是一句话：……\\n\\n【高潮｜核心方法】\\n其实就是3个字：……\\n（一句话说透核心）\\n\\n【结尾｜分享】\\n免费分享给你，希望能帮你省下这笔钱","【开头｜引入】\\n「我曾经也是小白，直到遇到了这个工具」\\n\\n【发展｜从零开始】\\n完全零基础开始学\\n踩了无数的坑\\n\\n【高潮｜发现神器】\\n直到我发现了一个工具/方法\\n一切都变得简单了\\n\\n【结尾｜推荐】\\n今天分享给你，真的相见恨晚！"],"list":["【开头｜引入】\\n「想学XX？推荐5个宝藏资源」\\n\\n❶ 入门课程：……\\n❷ 实用工具：……\\n❸ 推荐书单：……\\n❹ 练习平台：……\\n❺ 大神账号：……\\n\\n【结尾｜互动】\\n你有补充吗？评论区分享！","【开头｜引入】\\n「学XX最常见的3个误区」\\n\\n误区1：一开始就想做完美\\n误区2：只学不练\\n误区3：贪多嚼不烂\\n\\n【结尾｜正确做法】\\n⭕ 正确做法：小步快跑，持续迭代"],"qa":["【开头｜引入】\\n「想学XX，看这一篇就够了」\\n\\nQ1：零基础能学吗？\\nA1：当然能，我就是零基础学的\\n\\nQ2：需要什么工具/软件？\\nA2：只需要……\\n\\nQ3：多久能学会？\\nA3：认真学的话，XX天能入门\\n\\nQ4：怎么开始？\\nA4：建议从……开始\\n\\n【结尾】\\n还有什么问题？评论区见！"]},"fun":{"popular":["【0-3秒｜搞笑开头】\\n「当你有一个XX的朋友……」\\n\\n【3-12秒｜搞笑场景】\\n（情景演绎 / 快节奏剪辑）\\n场景1：……\\n场景2：……\\n场景3：……\\n\\n【12-22秒｜转折】\\n直到有一天，我终于忍不了了……\\n\\n【22-28秒｜爆笑结局】\\n结果发现——\\n小丑竟是我自己😂\\n\\n【28-30秒｜互动】\\n你的朋友也是这样吗？","【0-3秒｜自嘲开头】\\n「2026年了，我依然是……」\\n\\n【3-12秒｜搞笑日常】\\n早上：今天一定要努力\\n中午：困了，睡个午觉\\n下午：已经下班了\\n晚上：明天一定努力！\\n\\n【12-22秒｜自嘲升华】\\n我的人生哲学：\\n间歇性踌躇满志\\n持续性混吃等死\\n\\n【22-28秒｜互动】\\n是你吗？是你吗？是你吗？\\n\\n【28-30秒｜引导关注】\\n关注我，一起做快乐的废物！"],"story":["【开头｜引入】\\n「我做过最社死的事……」\\n\\n【发展｜故事展开】\\n那天我约了喜欢的女生吃饭\\n结果……\\n\\n【高潮｜笑料升级】\\n不小心把饮料泼她身上了\\n想擦结果用的是自己的脏纸巾\\n\\n【结尾｜反转】\\n后来她成了我女朋友\\n她说：因为你够真实😂","【开头｜引入】\\n「养了猫之后，我的生活质量……」\\n\\n【发展｜变化描述】\\n以前：每天睡到自然醒\\n现在：猫6点准时踩脸\\n\\n【高潮｜更多日常】\\n以前：家里干干净净\\n现在：到处都是毛\\n\\n【结尾｜升华】\\n但是！每天回家看到它\\n一切都值了！"],"list":["【开头｜引入】\\n「当XX时的5个阶段，你到哪了？」\\n\\n阶段1：信心满满\\n阶段2：开始怀疑\\n阶段3：想放弃\\n阶段4：咬牙坚持\\n阶段5：终于完成，真香！\\n\\n【结尾】\\n我现在在阶段2，你呢？","【开头｜引入】\\n「成年人的5大错觉」\\n\\n① 明天再开始减肥\\n② 这个月一定能存到钱\\n③ 看完这集就睡觉\\n④ 双11什么都不买\\n⑤ 今年一定要脱单\\n\\n【结尾｜互动】\\n你中了几个？"],"qa":["【开头｜引入】\\n「那些年我踩过的坑，你们就别踩了」\\n\\nQ1：怎么才能不熬夜？\\nA1：把手机放到够不着的地方\\n     然后——该熬夜还是熬夜😂\\n\\nQ2：怎么存钱？\\nA2：少刷购物APP\\n     然后——还是忍不住买了🙃\\n\\nQ3：怎么减肥？\\nA3：管住嘴迈开腿\\n     然后——火锅真好吃😭\\n\\n【结尾】\\n道理都懂，做不到是另一回事 🤷"]}}`);
+const defaultNiche = "goods";
+let currentContent = '';
+
+function showToast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg; t.classList.add('show');
+setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function getSelected(container) {
+return container.querySelector('.tag.active');
+}
+
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generate() {
+const niche = getSelected(document.getElementById('niches')).dataset.niche;
+const type = getSelected(document.getElementById('vidTypes')).dataset.type;
+const topic = document.getElementById('topic').value.trim();
+const dur = document.getElementById('duration').value;
+
+const pool = DB[niche]?.[type];
+if (!pool) {
+document.getElementById('resultContent').textContent = '该组合暂无脚本模板，试试其他赛道或类型';
+document.getElementById('resultBox').classList.add('show');
+return;
+}
+
+let script = pickRandom(pool);
+if (topic) {
+script = script.replace(/XXX/g, topic).replace(/XX/g, topic);
+}
+script += `\n\n⏱️ 建议时长：${dur}秒`;
+currentContent = script;
+document.getElementById('resultContent').textContent = script;
+document.getElementById('resultBox').classList.add('show');
+}
+
+['niches','vidTypes'].forEach(id => {
+document.getElementById(id).addEventListener('click', e => {
+const tag = e.target.closest('.tag'); if (!tag) return;
+tag.parentElement.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+tag.classList.add('active');
+});
+});
+
+document.getElementById('generateBtn').addEventListener('click', generate);
+document.getElementById('regenerateBtn').addEventListener('click', generate);
+document.getElementById('copyBtn').addEventListener('click', () => {
+if (!currentContent) return;
+navigator.clipboard.writeText(currentContent).then(() => showToast('✅ 已复制')).catch(() => {
+const ta = document.createElement('textarea');
+ta.value = currentContent; document.body.appendChild(ta); ta.select();
+document.execCommand('copy'); document.body.removeChild(ta);
+showToast('✅ 已复制');
+});
+});
+
+generate();
+ </script>
+ 
+ <!-- 赞赏码 -->
+ <div style="display:flex;justify-content:center;padding:0 16px 24px;margin-top:-8px">
+   <div style="background:#fff;border-radius:12px;padding:20px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);max-width:400px;width:100%">
+     <p style="font-size:13px;color:#999;margin-bottom:10px">☕ 如果对你有帮助，欢迎赞赏支持</p>
+     <img src="alipay_qr.jpg" style="width:130px;height:130px;border-radius:8px;cursor:pointer" alt="支付宝赞赏码" onclick="alert('长按或截图保存二维码，打开支付宝扫一扫即可赞赏')">
+     <p style="font-size:11px;color:#bbb;margin-top:6px">打开支付宝扫一扫 ↑</p>
+   </div>
+ </div>
+ 
+ </body>
+ </html>
