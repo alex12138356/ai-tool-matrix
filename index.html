@@ -20,8 +20,8 @@ body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Mi
 .tool-desc { font-size:13px; color:#666; line-height:1.5; }
 .tool-tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; margin-top:8px; font-weight:500; }
 .tag-complete { background:#e8f5e9; color:#2e7d32; }
-.deployed { border:2px solid #4A6CF7; position:relative; }
-.deployed::after { content:'已上线'; position:absolute; top:12px; right:12px; background:#4A6CF7; color:#fff; padding:2px 8px; border-radius:8px; font-size:11px; }
+ .deployed { border:2px solid #4A6CF7; position:relative; }
+ .deployed::after { content:'✅ 已上线'; position:absolute; top:12px; right:12px; background:#4A6CF7; color:#fff; padding:2px 8px; border-radius:8px; font-size:11px; }
 @media (max-width:480px) { .header { padding:32px 16px 28px; } .header h1 {font-size:22px} .tool-grid { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -33,46 +33,47 @@ body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Mi
 <div class="container">
 <p style="font-size:14px;color:#666;margin-bottom:16px">点击工具卡片直接使用 ↓</p>
 <div class="tool-grid">
-<a class="tool-card deployed" href="https://alex12138356.github.io/xiaohongshu-ai-copywriter/" target="_blank">
-<div class="tool-icon">📕</div>
-<div class="tool-name">小红书文案生成器</div>
-<div class="tool-desc">12个领域 × 4种风格，一键生成种草文案</div>
-<div class="tool-tag tag-complete">✅ 已部署上线</div>
+ <a class="tool-card deployed" href="https://alex12138356.github.io/xiaohongshu-ai-copywriter/" target="_blank">
+ <div class="tool-icon">📕</div>
+ <div class="tool-name">小红书文案生成器</div>
+ <div class="tool-desc">12个领域 × 4种风格，一键生成种草文案</div>
+ <div class="tool-tag tag-complete">✅ 已部署上线</div>
 </a>
-<a class="tool-card" href="朋友圈文案生成器.html">
-<div class="tool-icon">✏️</div>
-<div class="tool-name">朋友圈文案生成器</div>
-<div class="tool-desc">8大场景 × 5种语气，微信朋友圈文案即开即用</div>
-<div class="tool-tag tag-complete">✅ 可直接部署</div>
+ <a class="tool-card deployed" href="朋友圈文案生成器.html">
+ <div class="tool-icon">✏️</div>
+ <div class="tool-name">朋友圈文案生成器</div>
+ <div class="tool-desc">8大场景 × 5种语气，微信朋友圈文案即开即用</div>
+ <div class="tool-tag tag-complete">✅ 已部署上线</div>
 </a>
-<a class="tool-card" href="短视频脚本生成器.html">
-<div class="tool-icon">🎬</div>
-<div class="tool-name">短视频脚本生成器</div>
-<div class="tool-desc">8个赛道 × 4种类型，抖音/快手脚本模板</div>
-<div class="tool-tag tag-complete">✅ 可直接部署</div>
+ <a class="tool-card deployed" href="短视频脚本生成器.html">
+ <div class="tool-icon">🎬</div>
+ <div class="tool-name">短视频脚本生成器</div>
+ <div class="tool-desc">8个赛道 × 4种类型，抖音/快手脚本模板</div>
+ <div class="tool-tag tag-complete">✅ 已部署上线</div>
 </a>
-<a class="tool-card" href="简历优化助手.html">
-<div class="tool-icon">📄</div>
-<div class="tool-name">简历优化助手</div>
-<div class="tool-desc">AI诊断简历问题 → 给出优化建议 → 自动生成优化版</div>
-<div class="tool-tag tag-complete">✅ 可直接部署</div>
+ <a class="tool-card deployed" href="简历优化助手.html">
+ <div class="tool-icon">📄</div>
+ <div class="tool-name">简历优化助手</div>
+ <div class="tool-desc">AI诊断简历问题 → 给出优化建议 → 自动生成优化版</div>
+ <div class="tool-tag tag-complete">✅ 已部署上线</div>
 </a>
-<a class="tool-card" href="AI面试模拟助手.html">
-<div class="tool-icon">🎤</div>
-<div class="tool-name">AI面试模拟助手</div>
-<div class="tool-desc">8个岗位方向，模拟真实面试问答+反馈</div>
-<div class="tool-tag tag-complete">✅ 可直接部署</div>
+ <a class="tool-card deployed" href="AI面试模拟助手.html">
+ <div class="tool-icon">🎤</div>
+ <div class="tool-name">AI面试模拟助手</div>
+ <div class="tool-desc">8个岗位方向，模拟真实面试问答+反馈</div>
+ <div class="tool-tag tag-complete">✅ 已部署上线</div>
 </a>
 </div>
 
-<div style="margin-top:24px;background:#fff;border-radius:12px;padding:20px;">
-<h3 style="font-size:15px;margin-bottom:12px">📋 部署指南</h3>
-<ol style="font-size:14px;line-height:2;padding-left:20px;color:#666">
-<li>把所有 .html 文件上传到同一个 GitHub 仓库（Public）</li>
-<li>仓库 Settings → Pages → 选 main 分支 / root 目录 → Save</li>
-<li>访问 https://你的用户名.github.io/仓库名/ 即可使用工具矩阵</li>
-<li>也可以每个工具单独一个仓库，部署独立站点</li>
-</ol>
+ <div style="margin-top:24px;background:#fff;border-radius:12px;padding:20px;">
+ <h3 style="font-size:15px;margin-bottom:8px">🌐 访问入口</h3>
+ <p style="font-size:14px;color:#666;line-height:1.8">所有工具已部署上线，打开即用 ↓</p>
+ <div style="margin-top:12px;font-size:14px;color:#4A6CF7;line-height:2">
+ <div>📕 小红书文案生成器 → <a href="https://alex12138356.github.io/xiaohongshu-ai-copywriter/" target="_blank" style="color:#4A6CF7">alex12138356.github.io/xiaohongshu-ai-copywriter/</a></div>
+ <div>🧰 AI工具矩阵（5合1导航）→ <a href="https://alex12138356.github.io/ai-tool-matrix/" target="_blank" style="color:#4A6CF7">alex12138356.github.io/ai-tool-matrix/</a></div>
+ </div>
+ <p style="font-size:13px;color:#999;margin-top:12px">💡 使用后觉得有用，欢迎扫码赞赏支持开发者</p>
+ </div>
  </div>
  
  <!-- 赞赏码 -->
